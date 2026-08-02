@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell" id="app-shell">
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <aside class="sidebar">
+    <div class="sidebar-brand">Donor Desk</div>
+    <nav>
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('main.data_quality') }}" class="{{ 'active' if request.endpoint == 'main.data_quality' }}">Data Quality
+        {% if sidebar_badges and sidebar_badges.flags_count %}<span class="nav-badge">{{ sidebar_badges.flags_count }}</span>{% endif %}</a>
+      <a href="{{ url_for('main.lapsed') }}" class="{{ 'active' if request.endpoint == 'main.lapsed' }}">Lapsed Donors
+        {% if sidebar_badges and sidebar_badges.lapsed_count %}<span class="nav-badge">{{ sidebar_badges.lapsed_count }}</span>{% endif %}</a>
+      <a href="{{ url_for('main.thank_you') }}" class="{{ 'active' if request.endpoint == 'main.thank_you' }}">Needs Thank-You
+        {% if sidebar_badges and sidebar_badges.unthanked_count %}<span class="nav-badge">{{ sidebar_badges.unthanked_count }}</span>{% endif %}</a>
+      <a href="{{ url_for('main.notifications') }}" class="{{ 'active' if request.endpoint == 'main.notifications' }}">Notifications
+        {% if sidebar_badges and sidebar_badges.notifications_count %}<span class="nav-badge">{{ sidebar_badges.notifications_count }}</span>{% endif %}</a>
+      <a href="{{ url_for('main.reports') }}" class="{{ 'active' if request.endpoint == 'main.reports' }}">Reports</a>
+      <a href="{{ url_for('main.import_data') }}" class="{{ 'active' if request.endpoint == 'main.import_data' }}">Import Data</a>
+      <a href="{{ url_for('main.email_templates') }}" class="{{ 'active' if request.endpoint == 'main.email_templates' }}">Email Templates</a>
+      <a href="{{ url_for('main.email_settings') }}" class="{{ 'active' if request.endpoint == 'main.email_settings' }}">Email Settings</a>
+    </nav>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar" type="button">&#9776;</button>
+      <div class="profile">
+        <div class="avatar">{{ current_user.initials }}</div>
+        <div class="profile-info">
+          <div class="profile-name">{{ current_user.display_name }}</div>
+          <div class="profile-role">{{ current_user.role }}</div>
+        </div>
+        <form method="post" action="{{ url_for('main.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="secondary outline logout-btn">Log out</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <article style="border-left: 4px solid {{ '#c62828' if category == 'error' else '#2e7d32' }};">{{ message }}</article>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

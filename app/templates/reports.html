@@ -1,0 +1,49 @@
+{% extends "admin_shell.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+
+<form method="get" action="{{ url_for('main.reports') }}">
+  <label for="year">Year
+    <input type="number" id="year" name="year" value="{{ year or '' }}" placeholder="e.g. 2026" min="2000" max="2100">
+  </label>
+  <button type="submit">Filter</button>
+  {% if year %}<a href="{{ url_for('main.reports') }}" role="button" class="secondary outline">Clear</a>{% endif %}
+</form>
+
+<div class="grid">
+  <div>
+    <h2>Top Donors</h2>
+    {% if not top_donors %}
+      <p>No data for this filter.</p>
+    {% else %}
+    <table class="compact">
+      <thead><tr><th>#</th><th>Donor</th><th>Total (SGD)</th></tr></thead>
+      <tbody>
+        {% for r in top_donors %}
+        <tr><td>{{ loop.index }}</td><td>{{ r.name }}</td><td>S${{ "{:,.2f}".format(r.total_sgd) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+
+  <div>
+    <h2>Totals by Campaign</h2>
+    {% if not campaign_totals %}
+      <p>No data for this filter.</p>
+    {% else %}
+    <table class="compact">
+      <thead><tr><th>Campaign</th><th>Total (SGD)</th><th>Gifts</th></tr></thead>
+      <tbody>
+        {% for r in campaign_totals %}
+        <tr><td>{{ r.campaign }}</td><td>S${{ "{:,.2f}".format(r.total_sgd) }}</td><td>{{ r.gift_count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+
+<p><small>Amounts are converted to SGD using fixed reference rates for reporting purposes (see README) — original currency is preserved on each record.</small></p>
+{% endblock %}

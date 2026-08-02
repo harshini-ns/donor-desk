@@ -1,0 +1,62 @@
+{% extends "public_shell.html" %}
+{% block title %}Welcome{% endblock %}
+
+{% block extra_head %}
+<!--
+  Import map pins React so Framer Motion resolves to the SAME copy (required —
+  two React instances in one page breaks hooks). No bundler/build step: modern
+  browsers resolve these bare specifiers natively via <script type="module">.
+-->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+    "framer-motion": "https://esm.sh/framer-motion@11.11.17?external=react,react-dom&deps=react@18.3.1",
+    "htm": "https://esm.sh/htm@3.1.1"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<!--
+  Server-rendered fallback: always present, and what's shown if JS is
+  disabled or the CDN import fails. landing.js hides this and mounts the
+  animated version in its place — progressive enhancement, not a requirement.
+-->
+<div id="landing-static">
+  <section class="hero">
+    <h1>One place to trust your donor community.</h1>
+    <p class="lead">
+      Donor Desk turns Harbour Lights' donation spreadsheet into something you can actually rely on —
+      clean records, timely thank-yous, and instant answers for the director, without an afternoon of manual work.
+    </p>
+    <a href="{{ url_for('main.login') }}" role="button">Admin Login</a>
+  </section>
+
+  <section class="feature-grid">
+    <div class="feature-card">
+      <h3>Trust the data</h3>
+      <p>Messy dates, mismatched amounts, and probable duplicate donors are flagged automatically — nothing is changed without your confirmation.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Catch lapsing donors</h3>
+      <p>Regular givers who've gone quiet, and first-time donors no one followed up with, surface on their own — no more relying on memory.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Never miss a thank-you</h3>
+      <p>Send a thank-you and receipt to every unthanked donor in one click, with a full record of what was sent and when.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Answer the director in seconds</h3>
+      <p>Top donors and totals by campaign, ready instantly — no more piecing it together from the spreadsheet by hand.</p>
+    </div>
+  </section>
+</div>
+
+<div id="landing-animated" data-login-url="{{ url_for('main.login') }}"></div>
+
+<script type="module" src="{{ url_for('static', filename='landing.js') }}"></script>
+{% endblock %}

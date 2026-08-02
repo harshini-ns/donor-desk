@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+{% block body %}
+<div class="login-wrap">
+  <article class="login-card">
+    <a class="public-brand" href="{{ url_for('main.landing') }}">Donor Desk</a>
+    <h2 style="text-align:center;">Administrator Login</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <p style="color: {{ '#c62828' if category == 'error' else '#2e7d32' }};">{{ message }}</p>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="username">Username
+        <input type="text" id="username" name="username" required autofocus autocomplete="username">
+      </label>
+      <label for="password">Password
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </label>
+      <button type="submit">Log In</button>
+    </form>
+    <p style="text-align:center;"><small><a href="{{ url_for('main.landing') }}">&larr; Back to home</a></small></p>
+  </article>
+</div>
+{% endblock %}

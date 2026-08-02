@@ -1,0 +1,37 @@
+{% extends "admin_shell.html" %}
+{% block title %}Data Quality{% endblock %}
+{% block content %}
+<h1>Data Quality</h1>
+<p>{{ flags|length }} open item(s). Duplicates need your confirmation before merging — nothing is merged automatically.</p>
+
+{% if not flags %}
+  <p>Nothing outstanding — the data looks clean.</p>
+{% else %}
+<table class="compact">
+  <thead>
+    <tr><th>Type</th><th>Severity</th><th>Details</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for flag in flags %}
+    <tr>
+      <td>{{ flag.flag_type.replace('_', ' ')|title }}</td>
+      <td><span class="badge badge-{{ flag.severity }}">{{ flag.severity }}</span></td>
+      <td>{{ flag.reason }}</td>
+      <td>
+        {% if flag.flag_type == 'probable_duplicate' %}
+          <form class="inline" method="post" action="{{ url_for('main.confirm_merge', flag_id=flag.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Confirm merge</button>
+          </form>
+        {% endif %}
+        <form class="inline" method="post" action="{{ url_for('main.dismiss_flag', flag_id=flag.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="secondary outline">Dismiss</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

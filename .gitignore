@@ -1,0 +1,22 @@
+# Donor data — never committed, treated as sensitive
+data/*.xlsx
+data/*.csv
+data/*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Env
+.env
+.env.local
+
+# Vercel
+.vercel/
+
+# OS
+.DS_Store

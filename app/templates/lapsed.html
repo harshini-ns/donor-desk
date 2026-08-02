@@ -1,0 +1,76 @@
+{% extends "admin_shell.html" %}
+{% block title %}Lapsed Donors{% endblock %}
+{% block content %}
+<h1>Donors Needing Follow-Up</h1>
+<p>Any donor — recurring or one-off — whose most recent gift was 30 or more days ago.</p>
+
+{% if reminders %}
+<h2>Your Reminders</h2>
+<p><small>Personal follow-ups (a phone call usually lands better than another email) created automatically when a
+re-engagement email goes out.</small></p>
+<table class="compact">
+  <thead><tr><th>Due</th><th>Donor</th><th>Note</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for r in reminders %}
+    <tr>
+      <td>{{ r.due_date }}</td>
+      <td>{{ r.donor.display_name }}<br><small>{{ r.donor.email or r.donor.phone or '—' }}</small></td>
+      <td>{{ r.note }}</td>
+      <td>
+        <form method="post" action="{{ url_for('main.complete_reminder', reminder_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="secondary outline">Mark done</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<div class="panel-toolbar" style="margin-top: 2rem;">
+  <div>
+    <h2 style="margin:0;">Needs Follow-Up</h2>
+    <p style="margin:0;"><small>{{ needing_followup|length }} donor(s) — no gift in 30+ days.</small></p>
+  </div>
+  {% if needing_followup %}
+  <form method="post" action="{{ url_for('main.reengage_all') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Send Re-engagement Email to All Eligible ({{ needing_followup|rejectattr('on_cooldown')|list|length }})</button>
+  </form>
+  {% endif %}
+</div>
+<p><small>Sends a short, no-pressure check-in email and adds a reminder for you to personally follow up.
+A 30-day cooldown prevents re-emailing the same donor twice in a row.</small></p>
+
+{% if not needing_followup %}
+  <p>No donors currently need a follow-up. Nicely done.</p>
+{% else %}
+<table class="compact">
+  <thead>
+    <tr><th>Donor</th><th>Type</th><th>Last gift</th><th>Days since</th><th>Gifts to date</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for r in needing_followup %}
+    <tr>
+      <td>{{ r.donor.display_name }}<br><small>{{ r.donor.email or '— no email on file' }}</small></td>
+      <td>{{ r.donor_type or '—' }}</td>
+      <td>{{ r.last_gift_date }}</td>
+      <td><span class="badge badge-high">{{ r.days_since }} days</span></td>
+      <td>{{ r.total_gifts }}</td>
+      <td>
+        {% if r.on_cooldown %}
+          <small>Re-engaged {{ r.last_reengagement_sent_at.strftime('%Y-%m-%d') }}</small>
+        {% else %}
+          <form method="post" action="{{ url_for('main.reengage_donor', donor_id=r.donor.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secondary outline">Send re-engagement email</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

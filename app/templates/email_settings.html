@@ -1,0 +1,107 @@
+{% extends "admin_shell.html" %}
+{% block title %}Email Settings{% endblock %}
+{% block content %}
+<h1>Email Settings</h1>
+<p>Choose the email account Donor Desk sends thank-yous and receipts from. This can be your own Gmail, Outlook, Yahoo,
+or any other email account — whichever inbox you want donors replying to.</p>
+
+{% if settings and settings.is_configured %}
+  <article style="border-left: 4px solid #2e7d32;">
+    <strong>Configured.</strong> Sending as <strong>{{ settings.from_name }} &lt;{{ settings.from_email }}&gt;</strong>
+    via {{ settings.smtp_host }}.
+    {% if settings.updated_at %}<br><small>Last updated {{ settings.updated_at.strftime('%Y-%m-%d %H:%M') }}{% if settings.updated_by %} by {{ settings.updated_by }}{% endif %}.</small>{% endif %}
+  </article>
+{% else %}
+  <article style="border-left: 4px solid #c62828;">
+    <strong>Not configured yet.</strong> The "Send Thank You to All" button won't send anything until you set this up.
+  </article>
+{% endif %}
+
+<h2>Account details</h2>
+<p>
+  <small>Quick fill: </small>
+  <button type="button" class="secondary outline" onclick="ddFillPreset('gmail')">Gmail</button>
+  <button type="button" class="secondary outline" onclick="ddFillPreset('outlook')">Outlook / Microsoft 365</button>
+  <button type="button" class="secondary outline" onclick="ddFillPreset('yahoo')">Yahoo</button>
+</p>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="grid">
+    <label>SMTP Host
+      <input type="text" name="smtp_host" id="smtp_host" placeholder="smtp.gmail.com" value="{{ settings.smtp_host if settings else '' }}" required>
+    </label>
+    <label>Port
+      <input type="number" name="smtp_port" id="smtp_port" placeholder="587" value="{{ settings.smtp_port if settings else 587 }}" required>
+    </label>
+  </div>
+
+  <label>Username (usually your full email address)
+    <input type="text" name="smtp_username" placeholder="you@gmail.com" value="{{ settings.smtp_username if settings else '' }}" required>
+  </label>
+
+  <label>Password
+    <input type="password" name="smtp_password" placeholder="{{ '•••••••• (leave blank to keep current password)' if settings and settings.smtp_password_encrypted else 'App password (not your regular login password)' }}">
+  </label>
+
+  <article style="border-left: 4px solid var(--dd-primary); margin-top: 0.75rem;">
+    <strong>Using Gmail? Your regular password won't work here — you need an "app password" instead.</strong>
+    <ol style="margin-top: 0.5rem; margin-bottom: 0;">
+      <li>Turn on <strong>2-Step Verification</strong> first, if it isn't already on — at
+        <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">myaccount.google.com/security</a>.
+        (The app passwords page below won't appear until this is on.)</li>
+      <li>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>.</li>
+      <li>Give it any name (e.g. "Donor Desk") and click <strong>Create</strong>.</li>
+      <li>Google shows a 16-character password, e.g. <code>abcd efgh ijkl mnop</code> — copy it <strong>without the spaces</strong>.</li>
+      <li>Paste that into the Password field above, not your normal Gmail password.</li>
+    </ol>
+    <p style="margin-top: 0.5rem; margin-bottom: 0;"><small>Yahoo works the same way (its own "app password" page under Account Security).
+    Outlook/Microsoft 365 varies by account — a regular password works for some, others need an app password too, in the same place.</small></p>
+  </article>
+
+  <div class="grid" style="margin-top: 1rem;">
+    <label>From name
+      <input type="text" name="from_name" placeholder="Harbour Lights" value="{{ settings.from_name if settings else 'Harbour Lights' }}">
+    </label>
+    <label>From email
+      <input type="email" name="from_email" placeholder="you@gmail.com" value="{{ settings.from_email if settings else '' }}" required>
+    </label>
+  </div>
+  <small>Most providers require "From email" to match (or be an alias of) the account you're authenticating as above.</small>
+
+  <label style="margin-top: 1rem;">
+    <input type="checkbox" name="use_tls" {{ 'checked' if not settings or settings.use_tls == '1' else '' }}>
+    Use TLS (leave checked — nearly all providers require it on port 587)
+  </label>
+
+  <button type="submit" style="margin-top: 1rem;">Save Settings</button>
+</form>
+
+<h2>Send a test email</h2>
+<p>Sends a real email right now using the settings above (save first). Check the inbox — and spam folder — of the address you send it to.</p>
+<form method="post" action="{{ url_for('main.send_test_email_route') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset role="group">
+    <input type="email" name="test_recipient" placeholder="your-own-email@example.com" required>
+    <button type="submit">Send Test Email</button>
+  </fieldset>
+</form>
+
+<h2>Notes</h2>
+<ul>
+  <li>Using your own Gmail/Outlook/Yahoo account needs no domain setup — it sends through that provider's already-verified infrastructure.</li>
+  <li>An SMTP "sent" status means the receiving server <em>accepted</em> the message — not a guarantee it lands in the inbox rather than spam. The test email above is the way to actually confirm delivery.</li>
+  <li>Your password is encrypted before being stored and is never shown back in this form.</li>
+</ul>
+
+<script>
+  var DD_PRESETS = {{ presets | tojson }};
+  function ddFillPreset(name) {
+    var p = DD_PRESETS[name];
+    if (!p) return;
+    document.getElementById('smtp_host').value = p.host;
+    document.getElementById('smtp_port').value = p.port;
+  }
+</script>
+{% endblock %}

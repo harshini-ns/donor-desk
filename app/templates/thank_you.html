@@ -1,0 +1,228 @@
+{% extends "admin_shell.html" %}
+{% block title %}Thank-You & Receipts{% endblock %}
+{% block content %}
+<h1>Thank-You &amp; Receipts</h1>
+
+<div class="module-layout">
+  <nav class="local-nav" id="thank-you-local-nav">
+    <a href="{{ url_for('main.thank_you', tab='needs') }}" data-tab="needs" class="{{ 'active' if active_tab == 'needs' }}">
+      <span class="nav-label">Needs a Thank-You</span> {% if donations %}<span class="nav-badge">{{ donations|length }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('main.thank_you', tab='already-thanked') }}" data-tab="already-thanked" class="{{ 'active' if active_tab == 'already-thanked' }}">
+      <span class="nav-label">Already Thanked</span> {% if already_thanked %}<span class="nav-badge">{{ already_thanked|length }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('main.thank_you', tab='receipts') }}" data-tab="receipts" class="{{ 'active' if active_tab == 'receipts' }}">
+      <span class="nav-label">Send Receipts (Backfill)</span> {% if awaiting_receipt %}<span class="nav-badge">{{ awaiting_receipt|length }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('main.thank_you', tab='activity') }}" data-tab="activity" class="{{ 'active' if active_tab == 'activity' }}">
+      <span class="nav-label">Recent Email Activity</span>
+    </a>
+  </nav>
+
+  <div class="module-panel">
+
+    <section class="tab-panel {{ 'active' if active_tab == 'needs' }}" data-tab-panel="needs">
+      <div class="panel-toolbar">
+        <div>
+          <h2 style="margin:0;">Needs a Thank-You</h2>
+          <p style="margin:0;"><small>{{ donations|length }} donation(s) with no acknowledgement recorded.</small></p>
+        </div>
+        {% if donations %}
+        <form method="post" action="{{ url_for('main.send_all_thank_you') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next_tab" value="needs">
+          <button type="submit">Send Thank You to All Unthanked Donors ({{ donations|length }})</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if not donations %}
+        <p>Everyone's been thanked. Nicely done.</p>
+      {% else %}
+        <p><small>Sends the thank-you email with that donation's PDF receipt attached (generated from the
+        <a href="{{ url_for('main.email_templates') }}">saved template</a>), then marks the donation both thanked and
+        receipted once it succeeds. Donations already marked thanked, or with no email on file, are skipped
+        automatically.</small></p>
+        <input type="search" class="panel-filter" data-filter-target="needs-table" placeholder="Filter by donor name or email…">
+        <table class="compact" id="needs-table">
+          <thead><tr><th>Donor</th><th>Amount</th><th>Date</th><th>Campaign</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for d in donations %}
+            <tr data-filter-text="{{ d.donor.display_name|lower }} {{ (d.donor.email or '')|lower }}">
+              <td>{{ d.donor.display_name }}<br><small>{{ d.donor.email or '— no email on file' }}</small></td>
+              <td>{{ d.currency }} {{ "%.2f"|format(d.amount) if d.amount is not none else '—' }}</td>
+              <td>{{ d.donation_date or '—' }}</td>
+              <td>{{ d.campaign_canonical }}</td>
+              <td>
+                <form method="post" action="{{ url_for('main.mark_thank_you', donation_id=d.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next_tab" value="needs">
+                  <button type="submit" class="secondary outline">Mark thanked (no email)</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <section class="tab-panel {{ 'active' if active_tab == 'already-thanked' }}" data-tab-panel="already-thanked">
+      <h2 style="margin-top:0;">Already Thanked</h2>
+      <p><small>Most recently thanked donations. Use <strong>Thank Again</strong> to resend the full thank-you email
+      with a freshly generated receipt attached — the only way an already-thanked donation gets emailed again.</small></p>
+
+      {% if not already_thanked %}
+        <p>No donations have been thanked yet.</p>
+      {% else %}
+        <input type="search" class="panel-filter" data-filter-target="already-thanked-table" placeholder="Filter by donor name or email…">
+        <table class="compact" id="already-thanked-table">
+          <thead><tr><th>Donor</th><th>Amount</th><th>Thanked on</th><th>Receipt</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for d in already_thanked %}
+            <tr data-filter-text="{{ d.donor.display_name|lower }} {{ (d.donor.email or '')|lower }}">
+              <td>{{ d.donor.display_name }}<br><small>{{ d.donor.email or '— no email on file' }}</small></td>
+              <td>{{ d.currency }} {{ "%.2f"|format(d.amount) if d.amount is not none else '—' }}</td>
+              <td>{{ d.thanked_at }}</td>
+              <td>{% if d.receipt_sent_at %}<span class="badge badge-low">sent</span>{% else %}<span class="badge badge-medium">none yet</span>{% endif %}</td>
+              <td>
+                <form method="post" action="{{ url_for('main.thank_again', donation_id=d.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next_tab" value="already-thanked">
+                  <button type="submit" class="secondary outline">Thank Again</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <section class="tab-panel {{ 'active' if active_tab == 'receipts' }}" data-tab-panel="receipts">
+      <div class="panel-toolbar">
+        <div>
+          <h2 style="margin:0;">Send Receipts (backfill)</h2>
+          <p style="margin:0;"><small>{{ awaiting_receipt|length }} thanked donation(s) with no receipt on file yet.</small></p>
+        </div>
+        {% if awaiting_receipt %}
+        <form method="post" action="{{ url_for('main.send_all_receipts') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next_tab" value="receipts">
+          <button type="submit">Send Receipts to Thanked Donors ({{ awaiting_receipt|length }})</button>
+        </form>
+        {% endif %}
+      </div>
+      <p><small>From before a receipt was attached automatically — e.g. donations already marked thanked when the
+      spreadsheet was first imported. Emails just the receipt on its own, not a thank-you.</small></p>
+
+      {% if not awaiting_receipt %}
+        <p>No thanked donations are waiting on a receipt.</p>
+      {% else %}
+        <input type="search" class="panel-filter" data-filter-target="awaiting-receipt-table" placeholder="Filter by donor name or email…">
+        <table class="compact" id="awaiting-receipt-table">
+          <thead><tr><th>Donor</th><th>Amount</th><th>Thanked on</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for d in awaiting_receipt %}
+            <tr data-filter-text="{{ d.donor.display_name|lower }} {{ (d.donor.email or '')|lower }}">
+              <td>{{ d.donor.display_name }}<br><small>{{ d.donor.email or '— no email on file' }}</small></td>
+              <td>{{ d.currency }} {{ "%.2f"|format(d.amount) if d.amount is not none else '—' }}</td>
+              <td>{{ d.thanked_at }}</td>
+              <td>
+                <form method="post" action="{{ url_for('main.send_one_receipt', donation_id=d.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next_tab" value="receipts">
+                  <button type="submit">Send receipt</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+
+      {% if receipts_sent %}
+        <h3 style="margin-top: 2rem;">Recently Sent Receipts</h3>
+        <table class="compact">
+          <thead><tr><th>Donor</th><th>Amount</th><th>Receipt sent</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for d in receipts_sent %}
+            <tr>
+              <td>{{ d.donor.display_name }}</td>
+              <td>{{ d.currency }} {{ "%.2f"|format(d.amount) if d.amount is not none else '—' }}</td>
+              <td>{{ d.receipt_sent_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>
+                <form method="post" action="{{ url_for('main.send_one_receipt', donation_id=d.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="resend" value="1">
+                  <input type="hidden" name="next_tab" value="receipts">
+                  <button type="submit" class="secondary outline">Resend receipt</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <section class="tab-panel {{ 'active' if active_tab == 'activity' }}" data-tab-panel="activity">
+      <h2 style="margin-top:0;">Recent Email Activity</h2>
+      {% if not recent_emails %}
+        <p>No email activity yet.</p>
+      {% else %}
+        <table class="compact">
+          <thead><tr><th>When</th><th>Type</th><th>Recipient</th><th>Status</th><th>Detail</th></tr></thead>
+          <tbody>
+            {% for e in recent_emails %}
+            <tr>
+              <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ e.email_type.replace('_', ' ')|title }}</td>
+              <td>{{ e.recipient or '—' }}</td>
+              <td>
+                {% if e.status == 'sent' %}<span class="badge badge-low">sent</span>
+                {% elif e.status == 'failed' %}<span class="badge badge-high">failed</span>
+                {% else %}<span class="badge badge-medium">{{ e.status.replace('_', ' ') }}</span>{% endif %}
+              </td>
+              <td><small>{{ e.detail or '' }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var nav = document.getElementById('thank-you-local-nav');
+  if (!nav) return;
+  var links = nav.querySelectorAll('a[data-tab]');
+  var panels = document.querySelectorAll('.tab-panel[data-tab-panel]');
+
+  links.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var tab = link.dataset.tab;
+      links.forEach(function (l) { l.classList.toggle('active', l === link); });
+      panels.forEach(function (p) { p.classList.toggle('active', p.dataset.tabPanel === tab); });
+      history.replaceState(null, '', link.getAttribute('href'));
+    });
+  });
+
+  document.querySelectorAll('.panel-filter').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var table = document.getElementById(input.dataset.filterTarget);
+      if (!table) return;
+      var q = input.value.trim().toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(function (row) {
+        var text = row.dataset.filterText || '';
+        row.style.display = (!q || text.indexOf(q) !== -1) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="public-header">
+  <a class="public-brand" href="{{ url_for('main.landing') }}">Donor Desk</a>
+  <nav>
+    <a href="{{ url_for('main.login') }}" role="button">Admin Login</a>
+  </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container" style="padding-top: 1rem;">
+      {% for category, message in messages %}
+        <article style="border-left: 4px solid {{ '#c62828' if category == 'error' else '#2e7d32' }};">{{ message }}</article>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer class="public-footer">
+  Donor Desk — built for Harbour Lights' donor community.
+</footer>
+{% endblock %}

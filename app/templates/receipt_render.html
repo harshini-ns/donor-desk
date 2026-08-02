@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>{{ receipt_title }} — {{ receipt_number }}</title>
+<style>
+  /* Deliberately simple CSS: table-based layout, no flexbox/grid, web-safe
+     fonts only — this same markup is fed to xhtml2pdf for the PDF, which
+     only supports a CSS2.1-ish subset. Keep it that way. */
+  @page { size: A4; margin: 2cm; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #1a2733; font-size: 11pt; margin: 0; padding: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  .header-table td { vertical-align: top; }
+  .brand-name { font-size: 16pt; font-weight: bold; color: #0891b2; margin: 0 0 4px 0; }
+  .org-meta { font-size: 9pt; color: #475569; line-height: 1.5; }
+  .receipt-title { font-size: 20pt; font-weight: bold; text-align: right; color: #164e63; margin: 0 0 6px 0; }
+  .meta-table { font-size: 9pt; text-align: right; color: #475569; }
+  .meta-table td { padding: 1px 0; }
+  .meta-label { color: #64748b; padding-right: 8px; }
+  .divider { border-top: 2px solid #0891b2; margin: 16px 0; height: 0; font-size: 1px; line-height: 1px; }
+  .status-badge { display: inline; background-color: #dcfce7; color: #166534; font-size: 9pt; padding: 3px 10px; border: 1px solid #86efac; }
+  .section-label { font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin: 18px 0 4px 0; }
+  .donor-name { font-size: 14pt; font-weight: bold; color: #1a2733; margin: 0; }
+  .details-table { border: 1px solid #cbd5e1; margin-top: 8px; }
+  .details-table td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 10pt; }
+  .details-table .label-cell { color: #64748b; width: 40%; }
+  .amount-row td { font-size: 13pt; font-weight: bold; color: #0891b2; }
+  .message-block { margin-top: 20px; font-size: 10.5pt; line-height: 1.6; color: #334155; }
+  .message-block p { margin: 0 0 10px 0; }
+  .message-block ul, .message-block ol { margin: 0 0 10px 0; padding-left: 20px; }
+  .message-block a { color: #0891b2; }
+  .sign-table { margin-top: 40px; }
+  .sign-table td { vertical-align: bottom; padding-top: 6px; }
+  .sign-image { max-height: 50px; max-width: 160px; }
+  .stamp-image { max-height: 70px; max-width: 90px; }
+  .sign-line { border-top: 1px solid #94a3b8; margin-top: 4px; padding-top: 3px; font-size: 9pt; color: #475569; }
+  .footer-notes { margin-top: 36px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 8pt; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+
+  <table class="header-table">
+    <tr>
+      <td style="width: 60%;">
+        {% if logo_uri %}<img src="{{ logo_uri }}" style="max-height: 48px; max-width: 180px; margin-bottom: 8px;"><br>{% endif %}
+        <p class="brand-name">{{ organization_name }}</p>
+        <p class="org-meta">{{ organization_address }}<br>{{ organization_contact }}</p>
+      </td>
+      <td style="width: 40%;">
+        <p class="receipt-title">{{ receipt_title }}</p>
+        <table class="meta-table" align="right">
+          <tr><td class="meta-label">Receipt No.</td><td>{{ receipt_number }}</td></tr>
+          <tr><td class="meta-label">Tax Ref. No.</td><td>{{ tax_number }}</td></tr>
+          <tr><td class="meta-label">Date Issued</td><td>{{ donation_date }}</td></tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <div class="divider">&nbsp;</div>
+
+  <p class="section-label">Received with thanks from</p>
+  <p class="donor-name">{{ donor_name }}</p>
+
+  <table class="details-table">
+    <tr>
+      <td class="label-cell">Donation Date</td>
+      <td>{{ donation_date }} ({{ day_of_week }})</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Campaign / Fund</td>
+      <td>{{ campaign }}</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Payment Status</td>
+      <td><span class="status-badge">{{ payment_status }}</span></td>
+    </tr>
+    <tr class="amount-row">
+      <td class="label-cell">Amount Received</td>
+      <td>{{ amount_formatted }}</td>
+    </tr>
+  </table>
+
+  <div class="message-block">{{ receipt_message | safe }}</div>
+
+  <table class="sign-table">
+    <tr>
+      <td style="width: 55%;">
+        {% if signature_uri %}<img src="{{ signature_uri }}" class="sign-image"><br>{% endif %}
+        <div class="sign-line">{{ administrator_name }}<br>Administrator, {{ organization_name }}</div>
+      </td>
+      <td style="width: 45%; text-align: right;">
+        {% if stamp_uri %}<img src="{{ stamp_uri }}" class="stamp-image">{% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <div class="footer-notes">{{ footer_notes }}</div>
+
+</body>
+</html>

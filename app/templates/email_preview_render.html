@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; margin: 0; padding: 1.5rem; background: #f1f5f9; }
+  .email-card { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .email-header { padding: 1rem 1.5rem; border-bottom: 1px solid #eef1f4; }
+  .email-meta { font-size: 0.8rem; color: #64748b; line-height: 1.5; }
+  .email-subject { font-size: 1.05rem; font-weight: 700; margin: 0.35rem 0 0 0; color: #164e63; }
+  .email-body { padding: 1.25rem 1.5rem 1.5rem; line-height: 1.6; color: #1e293b; font-size: 0.95rem; }
+  .email-body p { margin: 0 0 1em 0; }
+  .email-body ul, .email-body ol { margin: 0 0 1em 0; padding-left: 1.25rem; }
+  .email-body a { color: #0891b2; }
+</style>
+</head>
+<body>
+  <div class="email-card">
+    <div class="email-header">
+      <div class="email-meta">To: Jane Sample &lt;jane.sample@example.com&gt;</div>
+      <p class="email-subject">{{ subject }}</p>
+    </div>
+    <div class="email-body">{{ body | safe }}</div>
+  </div>
+</body>
+</html>

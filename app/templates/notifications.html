@@ -1,0 +1,100 @@
+{% extends "admin_shell.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<p><small>Every thank-you, receipt, or re-engagement email that didn't reach a donor — bounced, rejected, or
+never attempted because something was missing. Nothing here is retried automatically: Donor Desk has no
+background sender, so each item needs you to either click Resend or reach out yourself.</small></p>
+
+<div class="panel-toolbar">
+  <h2 style="margin:0;">Needs Attention ({{ needs_attention|length }})</h2>
+  {% if needs_attention %}
+  <form method="post" action="{{ url_for('main.review_all_notifications_route') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="secondary outline">Mark All Reviewed</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not needs_attention %}
+  <p>No delivery problems outstanding — every attempted email has gone through.</p>
+{% else %}
+  {% for n in needs_attention %}
+  {% set log = n.log %}
+  {% set donor = n.donor %}
+  <article style="border-left: 4px solid {{ '#c62828' if n.action_kind == 'call_donor' else '#8a5b00' if n.action_kind == 'resend' else '#1d4f91' }}; margin-bottom: 1rem;">
+    <div class="panel-toolbar" style="align-items:flex-start;">
+      <div>
+        <span class="badge badge-{{ 'high' if n.action_kind == 'call_donor' else 'medium' if n.action_kind == 'resend' else 'low' }}">{{ n.label }}</span>
+        <strong style="margin-left: 0.5rem;">{{ log.email_type.replace('_', ' ')|title }}</strong>
+        <div style="margin-top:0.35rem;">
+          {% if donor %}
+            <strong>{{ donor.display_name }}</strong>
+            <small>
+              {{ log.recipient or donor.email or '— no email on file' }}
+              {% if donor.phone %} · {{ donor.phone }}{% endif %}
+            </small>
+          {% else %}
+            <small>{{ log.recipient or '— no email on file' }}</small>
+          {% endif %}
+        </div>
+      </div>
+      <small>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+    </div>
+
+    <p style="margin: 0.75rem 0 0.5rem;"><strong>{{ n.action_text }}</strong></p>
+    {% if log.detail %}
+    <p style="margin:0;"><small>Details: {{ log.detail }}</small></p>
+    {% endif %}
+
+    <div style="margin-top: 0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+      {% if n.action_kind == 'resend' and log.email_type == 'thank_you_receipt' and log.donation_id %}
+        <form class="inline" method="post" action="{{ url_for('main.thank_again', donation_id=log.donation_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next_tab" value="already-thanked">
+          <button type="submit">Resend</button>
+        </form>
+      {% elif n.action_kind == 'resend' and log.email_type == 'receipt_pdf' and log.donation_id %}
+        <form class="inline" method="post" action="{{ url_for('main.send_one_receipt', donation_id=log.donation_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="resend" value="1">
+          <input type="hidden" name="next_tab" value="receipts">
+          <button type="submit">Resend</button>
+        </form>
+      {% elif n.action_kind == 'resend' and log.email_type == 'reengagement' and log.donor_id %}
+        <form class="inline" method="post" action="{{ url_for('main.reengage_donor', donor_id=log.donor_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Resend</button>
+        </form>
+      {% elif n.action_kind == 'fix_settings' %}
+        <a role="button" href="{{ url_for('main.email_settings') }}">Go to Email Settings</a>
+      {% endif %}
+
+      <form class="inline" method="post" action="{{ url_for('main.review_notification_route', log_id=log.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="secondary outline">Mark Reviewed</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+{% endif %}
+
+{% if reviewed %}
+<h2 style="margin-top: 2rem;">Recently Reviewed</h2>
+<table class="compact">
+  <thead><tr><th>When</th><th>Type</th><th>Recipient</th><th>Reason</th><th>Reviewed by</th></tr></thead>
+  <tbody>
+    {% for n in reviewed %}
+    {% set log = n.log %}
+    <tr>
+      <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ log.email_type.replace('_', ' ')|title }}</td>
+      <td>{{ log.recipient or (n.donor.display_name if n.donor else '—') }}</td>
+      <td>{{ n.label }}</td>
+      <td><small>{{ log.reviewed_by }} · {{ log.reviewed_at.strftime('%Y-%m-%d %H:%M') }}</small></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

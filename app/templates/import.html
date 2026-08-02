@@ -1,0 +1,49 @@
+{% extends "admin_shell.html" %}
+{% block title %}Import Data{% endblock %}
+{% block content %}
+<h1>Import Data</h1>
+<p>Upload the latest donation spreadsheet (.xlsx). By default this <strong>adds new donations and updates changed
+ones</strong> — your thank-you marks and confirmed duplicate merges are kept.</p>
+
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="file" name="file" accept=".xlsx" required>
+  <label>
+    <input type="checkbox" name="full_reset">
+    Full reset — wipe everything and re-import from scratch (also clears thank-you marks, confirmed merges, and dismissed flags)
+  </label>
+  <button type="submit">Import</button>
+</form>
+
+<p><small>The uploaded file is saved here (in the database, not the filesystem or source control) so you can see
+what was imported and re-download it below — max 10MB.</small></p>
+
+<h2 style="margin-top: 2rem;">Import History</h2>
+{% if not history %}
+  <p>No imports yet.</p>
+{% else %}
+<table class="compact">
+  <thead>
+    <tr><th>File</th><th>When</th><th>By</th><th>Mode</th><th>Result</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.filename }}<br><small>{{ (h.file_size / 1024) | round(1) }} KB</small></td>
+      <td>{{ h.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ h.uploaded_by or '—' }}</td>
+      <td>{% if h.full_reset == '1' %}<span class="badge badge-medium">full reset</span>{% else %}<span class="badge badge-low">upsert</span>{% endif %}</td>
+      <td>
+        <small>
+          {{ h.donors_total }} donor(s), {{ h.donations_total }} donation(s) total
+          {% if h.full_reset != '1' %}({{ h.new_donations }} new, {{ h.updated_donations }} updated){% endif %}
+          — {{ h.flags_open }} open flag(s)
+        </small>
+      </td>
+      <td><a href="{{ url_for('main.download_import', record_id=h.id) }}" role="button" class="secondary outline">Download</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
