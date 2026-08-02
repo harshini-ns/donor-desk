@@ -265,6 +265,30 @@ def mark_thank_you(donation_id):
     return _thank_you_redirect(request.form, "needs")
 
 
+@bp.route("/thank-you/<int:donation_id>/send", methods=["POST"])
+@login_required
+def send_one_thank_you(donation_id):
+    """Send the thank-you + receipt email for exactly one donation — the
+    individual counterpart to 'Send Thank You to All Unthanked Donors', for
+    when Jonathan wants to choose who gets thanked right now rather than
+    running the bulk send."""
+    session = get_session()
+    outcome = send_thank_you(session, donation_id)
+    session.close()
+
+    messages = {
+        "sent": ("Thank-you email with receipt sent.", "success"),
+        "already_thanked": ("This donation was already thanked.", "error"),
+        "skipped_no_email": ("This donor has no email on file.", "error"),
+        "skipped_missing_data": ("This donation is missing an amount or date — fix in Data Quality first.", "error"),
+        "not_configured": ("No email account is set up yet — add one on the Email Settings page.", "error"),
+        "failed": ("Send failed — see Recent Email Activity below for why.", "error"),
+    }
+    text, category = messages.get(outcome, ("Something went wrong.", "error"))
+    flash(text, category)
+    return _thank_you_redirect(request.form, "needs")
+
+
 @bp.route("/thank-you/<int:donation_id>/thank-again", methods=["POST"])
 @login_required
 def thank_again(donation_id):

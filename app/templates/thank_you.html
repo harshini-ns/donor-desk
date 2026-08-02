@@ -53,8 +53,15 @@
               <td>{{ d.currency }} {{ "%.2f"|format(d.amount) if d.amount is not none else '—' }}</td>
               <td>{{ d.donation_date or '—' }}</td>
               <td>{{ d.campaign_canonical }}</td>
-              <td>
-                <form method="post" action="{{ url_for('main.mark_thank_you', donation_id=d.id) }}">
+              <td style="white-space:nowrap;">
+                {% if d.donor.email %}
+                <form class="inline" method="post" action="{{ url_for('main.send_one_thank_you', donation_id=d.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next_tab" value="needs">
+                  <button type="submit">Send Thank You</button>
+                </form>
+                {% endif %}
+                <form class="inline" method="post" action="{{ url_for('main.mark_thank_you', donation_id=d.id) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="next_tab" value="needs">
                   <button type="submit" class="secondary outline">Mark thanked (no email)</button>
