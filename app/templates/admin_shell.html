@@ -1,29 +1,40 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block body %}
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <div class="app-shell" id="app-shell">
   <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
   <aside class="sidebar">
-    <div class="sidebar-brand">Donor Desk</div>
+    <div class="sidebar-brand"><span class="brand-mark">{{ icon('heart') }}</span> Donor Desk</div>
     <nav>
-      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' }}">Dashboard</a>
-      <a href="{{ url_for('main.data_quality') }}" class="{{ 'active' if request.endpoint == 'main.data_quality' }}">Data Quality
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' }}">
+        <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Dashboard</span></a>
+      <a href="{{ url_for('main.data_quality') }}" class="{{ 'active' if request.endpoint == 'main.data_quality' }}">
+        <span class="nav-icon">{{ icon('shield-check') }}</span><span class="nav-text">Data Quality</span>
         {% if sidebar_badges and sidebar_badges.flags_count %}<span class="nav-badge">{{ sidebar_badges.flags_count }}</span>{% endif %}</a>
-      <a href="{{ url_for('main.lapsed') }}" class="{{ 'active' if request.endpoint == 'main.lapsed' }}">Lapsed Donors
+      <a href="{{ url_for('main.lapsed') }}" class="{{ 'active' if request.endpoint == 'main.lapsed' }}">
+        <span class="nav-icon">{{ icon('clock') }}</span><span class="nav-text">Lapsed Donors</span>
         {% if sidebar_badges and sidebar_badges.lapsed_count %}<span class="nav-badge">{{ sidebar_badges.lapsed_count }}</span>{% endif %}</a>
-      <a href="{{ url_for('main.thank_you') }}" class="{{ 'active' if request.endpoint == 'main.thank_you' }}">Needs Thank-You
+      <a href="{{ url_for('main.thank_you') }}" class="{{ 'active' if request.endpoint == 'main.thank_you' }}">
+        <span class="nav-icon">{{ icon('heart') }}</span><span class="nav-text">Needs Thank-You</span>
         {% if sidebar_badges and sidebar_badges.unthanked_count %}<span class="nav-badge">{{ sidebar_badges.unthanked_count }}</span>{% endif %}</a>
-      <a href="{{ url_for('main.notifications') }}" class="{{ 'active' if request.endpoint == 'main.notifications' }}">Notifications
+      <a href="{{ url_for('main.notifications') }}" class="{{ 'active' if request.endpoint == 'main.notifications' }}">
+        <span class="nav-icon">{{ icon('bell') }}</span><span class="nav-text">Notifications</span>
         {% if sidebar_badges and sidebar_badges.notifications_count %}<span class="nav-badge">{{ sidebar_badges.notifications_count }}</span>{% endif %}</a>
-      <a href="{{ url_for('main.reports') }}" class="{{ 'active' if request.endpoint == 'main.reports' }}">Reports</a>
-      <a href="{{ url_for('main.import_data') }}" class="{{ 'active' if request.endpoint == 'main.import_data' }}">Import Data</a>
-      <a href="{{ url_for('main.email_templates') }}" class="{{ 'active' if request.endpoint == 'main.email_templates' }}">Email Templates</a>
-      <a href="{{ url_for('main.email_settings') }}" class="{{ 'active' if request.endpoint == 'main.email_settings' }}">Email Settings</a>
+      <a href="{{ url_for('main.reports') }}" class="{{ 'active' if request.endpoint == 'main.reports' }}">
+        <span class="nav-icon">{{ icon('bar-chart') }}</span><span class="nav-text">Reports</span></a>
+      <a href="{{ url_for('main.import_data') }}" class="{{ 'active' if request.endpoint == 'main.import_data' }}">
+        <span class="nav-icon">{{ icon('upload-tray') }}</span><span class="nav-text">Import Data</span></a>
+      <a href="{{ url_for('main.email_templates') }}" class="{{ 'active' if request.endpoint == 'main.email_templates' }}">
+        <span class="nav-icon">{{ icon('envelope') }}</span><span class="nav-text">Email Templates</span></a>
+      <a href="{{ url_for('main.email_settings') }}" class="{{ 'active' if request.endpoint == 'main.email_settings' }}">
+        <span class="nav-icon">{{ icon('gear') }}</span><span class="nav-text">Email Settings</span></a>
     </nav>
   </aside>
 
   <div class="main-area">
     <header class="topbar">
-      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar" type="button">&#9776;</button>
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar" type="button">{{ icon('menu') }}</button>
       <div class="profile">
         <div class="avatar">{{ current_user.initials }}</div>
         <div class="profile-info">
@@ -37,11 +48,11 @@
       </div>
     </header>
 
-    <main class="content">
+    <main class="content" id="main-content">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           {% for category, message in messages %}
-            <article style="border-left: 4px solid {{ '#c62828' if category == 'error' else '#2e7d32' }};">{{ message }}</article>
+            <article role="{{ 'alert' if category == 'error' else 'status' }}" style="border-left: 4px solid {{ '#c62828' if category == 'error' else '#2e7d32' }};">{{ message }}</article>
           {% endfor %}
         {% endif %}
       {% endwith %}

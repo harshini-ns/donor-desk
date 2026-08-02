@@ -112,7 +112,8 @@
       <form method="post" action="{{ url_for('main.test_thank_you_email') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <fieldset role="group">
-          <input type="email" name="test_recipient" placeholder="your-own-email@example.com" required>
+          <label class="sr-only" for="test-recipient-thank-you">Send test email to</label>
+          <input type="email" name="test_recipient" id="test-recipient-thank-you" placeholder="your-own-email@example.com" required>
           <button type="submit">Send Test Email</button>
         </fieldset>
         <small>Sends this saved template with a real sample PDF attached.</small>
@@ -153,7 +154,8 @@
       <form method="post" action="{{ url_for('main.test_followup_email') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <fieldset role="group">
-          <input type="email" name="test_recipient" placeholder="your-own-email@example.com" required>
+          <label class="sr-only" for="test-recipient-followup">Send test email to</label>
+          <input type="email" name="test_recipient" id="test-recipient-followup" placeholder="your-own-email@example.com" required>
           <button type="submit">Send Test Email</button>
         </fieldset>
       </form>
@@ -198,7 +200,8 @@
       <form method="post" action="{{ url_for('main.test_receipt_email') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <fieldset role="group">
-          <input type="email" name="test_recipient" placeholder="your-own-email@example.com" required>
+          <label class="sr-only" for="test-recipient-receipt">Send test email to</label>
+          <input type="email" name="test_recipient" id="test-recipient-receipt" placeholder="your-own-email@example.com" required>
           <button type="submit">Send Test Email</button>
         </fieldset>
       </form>

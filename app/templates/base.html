@@ -9,6 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script>
+    // Scroll-reveal opt-in. The hidden starting state for [data-reveal] is
+    // scoped to .js, so with JavaScript disabled the content is simply
+    // visible rather than stuck at opacity:0 — content must never be able to
+    // disappear because an animation didn't run. The timer is a second
+    // safety net for the case where JS is on but scroll-reveal.js itself
+    // never executes (blocked, cached error, slow device).
+    document.documentElement.className += ' js';
+    setTimeout(function () {
+      document.documentElement.classList.add('reveal-all');
+    }, 3000);
+  </script>
   {% block extra_head %}{% endblock %}
 </head>
 <body>

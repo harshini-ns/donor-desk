@@ -83,7 +83,8 @@ or any other email account — whichever inbox you want donors replying to.</p>
 <form method="post" action="{{ url_for('main.send_test_email_route') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <fieldset role="group">
-    <input type="email" name="test_recipient" placeholder="your-own-email@example.com" required>
+    <label class="sr-only" for="test-recipient-settings">Send test email to</label>
+    <input type="email" name="test_recipient" id="test-recipient-settings" placeholder="your-own-email@example.com" required>
     <button type="submit">Send Test Email</button>
   </fieldset>
 </form>

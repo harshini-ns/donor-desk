@@ -1,62 +1,219 @@
 {% extends "public_shell.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Welcome{% endblock %}
 
 {% block extra_head %}
 <!--
-  Import map pins React so Framer Motion resolves to the SAME copy (required —
-  two React instances in one page breaks hooks). No bundler/build step: modern
-  browsers resolve these bare specifiers natively via <script type="module">.
+  Only Three.js is imported now, for the ambient hero backdrop (hero-scene.js).
+  React + Framer Motion + htm used to be loaded here to render an animated
+  copy of the hero, but that was removed: it meant maintaining the hero twice
+  (server-rendered and React), and because its entry animation started from
+  opacity:0, any stall in the animation left the headline permanently
+  invisible. The hero is now server-rendered once and animated with CSS.
 -->
 <script type="importmap">
 {
   "imports": {
-    "react": "https://esm.sh/react@18.3.1",
-    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
-    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
-    "framer-motion": "https://esm.sh/framer-motion@11.11.17?external=react,react-dom&deps=react@18.3.1",
-    "htm": "https://esm.sh/htm@3.1.1"
+    "three": "https://esm.sh/three@0.160.0"
   }
 }
 </script>
 {% endblock %}
 
 {% block content %}
-<!--
-  Server-rendered fallback: always present, and what's shown if JS is
-  disabled or the CDN import fails. landing.js hides this and mounts the
-  animated version in its place — progressive enhancement, not a requirement.
--->
-<div id="landing-static">
+<div class="hero-scene-wrap">
+  <!--
+    Ambient WebGL particle field behind the hero — hero-scene.js. Purely
+    decorative, so it degrades silently: skipped entirely under
+    prefers-reduced-motion, and if the CDN import or WebGL init fails, this
+    canvas just never appears and the CSS gradient backdrop on
+    .hero-scene-wrap remains on its own.
+  -->
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
   <section class="hero">
-    <h1>One place to trust your donor community.</h1>
-    <p class="lead">
+    <p class="eyebrow" data-reveal data-reveal-delay="0">Donor management · Harbour Lights</p>
+    <h1 data-reveal data-reveal-delay="80">One place to trust your donor community.</h1>
+    <p class="lead" data-reveal data-reveal-delay="160">
       Donor Desk turns Harbour Lights' donation spreadsheet into something you can actually rely on —
       clean records, timely thank-yous, and instant answers for the director, without an afternoon of manual work.
     </p>
-    <a href="{{ url_for('main.login') }}" role="button">Admin Login</a>
+    <div class="hero-actions" data-reveal data-reveal-delay="240">
+      <a href="{{ url_for('main.login') }}" role="button">Admin Login</a>
+      <a href="#how-it-works" role="button" class="secondary outline">See how it works</a>
+    </div>
   </section>
 
-  <section class="feature-grid">
-    <div class="feature-card">
-      <h3>Trust the data</h3>
-      <p>Messy dates, mismatched amounts, and probable duplicate donors are flagged automatically — nothing is changed without your confirmation.</p>
+  <!--
+    Product preview — a static HTML/CSS replica of the real dashboard, not a
+    screenshot: it stays in sync with the actual design tokens (same gradient,
+    radius, and elevation variables), never goes stale, and costs no image
+    payload.
+  -->
+  <div class="preview-zone" data-reveal>
+    <div class="preview-frame">
+      <div class="preview-chrome">
+        <span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span>
+        <span class="preview-url">donor-desk · Dashboard</span>
+      </div>
+      <div class="preview-body" aria-hidden="true">
+        <div class="preview-sidebar">
+          <div class="preview-brand"><span class="preview-brand-mark">{{ icon('heart') }}</span><span>Donor Desk</span></div>
+          <div class="preview-nav-item active">{{ icon('dashboard') }}<span>Dashboard</span></div>
+          <div class="preview-nav-item">{{ icon('shield-check') }}<span>Data Quality</span><span class="preview-count">21</span></div>
+          <div class="preview-nav-item">{{ icon('clock') }}<span>Lapsed Donors</span><span class="preview-count">50</span></div>
+          <div class="preview-nav-item">{{ icon('heart') }}<span>Needs Thank-You</span><span class="preview-count">24</span></div>
+          <div class="preview-nav-item">{{ icon('bell') }}<span>Notifications</span></div>
+          <div class="preview-nav-item">{{ icon('bar-chart') }}<span>Reports</span></div>
+        </div>
+        <div class="preview-main">
+          <div class="preview-topline">
+            <span class="preview-greeting">Good day, Jonathan.</span>
+            <span class="preview-avatar"></span>
+          </div>
+          <div class="preview-stats">
+            <div class="preview-stat"><span class="preview-stat-icon">{{ icon('heart') }}</span><strong>612</strong><small>Total donors</small></div>
+            <div class="preview-stat"><span class="preview-stat-icon">{{ icon('bar-chart') }}</span><strong>S$248k</strong><small>Total raised</small></div>
+            <div class="preview-stat"><span class="preview-stat-icon">{{ icon('shield-check') }}</span><strong>21</strong><small>To review</small></div>
+            <div class="preview-stat"><span class="preview-stat-icon">{{ icon('bell') }}</span><strong>24</strong><small>Unthanked</small></div>
+          </div>
+          <!-- Illustrative sample rows, not real donor records. -->
+          <div class="preview-panel">
+            <div class="preview-row"><span>Wei Ming Tan · SGD 350</span><span class="preview-pill">thanked</span></div>
+            <div class="preview-row"><span>Priya Nair · SGD 120</span><span class="preview-pill">receipted</span></div>
+            <div class="preview-row"><span>Alex Koh · SGD 75</span><span class="preview-pill warn">follow up</span></div>
+            <div class="preview-row"><span>Siti Rahman · SGD 500</span><span class="preview-pill">thanked</span></div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="feature-card">
-      <h3>Catch lapsing donors</h3>
-      <p>Regular givers who've gone quiet, and first-time donors no one followed up with, surface on their own — no more relying on memory.</p>
-    </div>
-    <div class="feature-card">
-      <h3>Never miss a thank-you</h3>
-      <p>Send a thank-you and receipt to every unthanked donor in one click, with a full record of what was sent and when.</p>
-    </div>
-    <div class="feature-card">
-      <h3>Answer the director in seconds</h3>
-      <p>Top donors and totals by campaign, ready instantly — no more piecing it together from the spreadsheet by hand.</p>
-    </div>
-  </section>
+  </div>
 </div>
 
-<div id="landing-animated" data-login-url="{{ url_for('main.login') }}"></div>
+<section class="metrics-band" data-reveal>
+  <div class="metric">
+    <strong>1 upload</strong>
+    <span>Your existing spreadsheet — no migration, no retyping.</span>
+  </div>
+  <div class="metric">
+    <strong>4 checks</strong>
+    <span>Duplicates, missing fields, bad emails, odd amounts — flagged automatically.</span>
+  </div>
+  <div class="metric">
+    <strong>1 click</strong>
+    <span>Thank-you email and PDF receipt sent together, logged as they go.</span>
+  </div>
+  <div class="metric">
+    <strong>0 guesswork</strong>
+    <span>Every failed delivery surfaces with a name, a reason, and a next step.</span>
+  </div>
+</section>
 
-<script type="module" src="{{ url_for('static', filename='landing.js') }}"></script>
+<section class="feature-grid">
+  <div class="feature-card" data-reveal data-reveal-delay="0">
+    <span class="icon">{{ icon('shield-check') }}</span>
+    <h3>Trust the data</h3>
+    <p>Messy dates, mismatched amounts, and probable duplicate donors are flagged automatically — nothing is changed without your confirmation.</p>
+  </div>
+  <div class="feature-card" data-reveal data-reveal-delay="90">
+    <span class="icon">{{ icon('clock') }}</span>
+    <h3>Catch lapsing donors</h3>
+    <p>Regular givers who've gone quiet, and first-time donors no one followed up with, surface on their own — no more relying on memory.</p>
+  </div>
+  <div class="feature-card" data-reveal data-reveal-delay="180">
+    <span class="icon">{{ icon('heart') }}</span>
+    <h3>Never miss a thank-you</h3>
+    <p>Send a thank-you and receipt to every unthanked donor in one click, with a full record of what was sent and when.</p>
+  </div>
+  <div class="feature-card" data-reveal data-reveal-delay="270">
+    <span class="icon">{{ icon('bar-chart') }}</span>
+    <h3>Answer the director in seconds</h3>
+    <p>Top donors and totals by campaign, ready instantly — no more piecing it together from the spreadsheet by hand.</p>
+  </div>
+</section>
+
+<!--
+  The whole page is server-rendered exactly once; motion comes from a small
+  IntersectionObserver scroll-reveal (scroll-reveal.js), which respects
+  prefers-reduced-motion and degrades to plain visible content.
+-->
+<section class="compare-section" data-reveal>
+  <h2 class="section-title">From spreadsheet chaos to donor clarity</h2>
+  <p class="section-subtitle">The same donor list, before Donor Desk and after. Illustrative, not real donor data.</p>
+  <div class="compare-grid">
+    <div class="compare-card compare-before" data-reveal data-reveal-delay="0">
+      <span class="compare-label">Before</span>
+      <div class="mock-row mock-row-bad">
+        <span class="mock-name">Kumar Raj</span>
+        <span class="mock-flag">? duplicate</span>
+      </div>
+      <div class="mock-row mock-row-bad">
+        <span class="mock-name">raj kumar</span>
+        <span class="mock-flag">? duplicate</span>
+      </div>
+      <div class="mock-row mock-row-bad">
+        <span class="mock-name">Tan W.M.</span>
+        <span class="mock-flag">missing amount</span>
+      </div>
+      <div class="mock-row mock-row-bad">
+        <span class="mock-name">"YE2025" / "year-end 2025"</span>
+        <span class="mock-flag">split campaign</span>
+      </div>
+    </div>
+    <div class="compare-arrow" aria-hidden="true">{{ icon('arrow-right') }}</div>
+    <div class="compare-card compare-after" data-reveal data-reveal-delay="120">
+      <span class="compare-label">After</span>
+      <div class="mock-row mock-row-good">
+        <span class="mock-name">Kumar Raj</span>
+        <span class="badge badge-low">merged</span>
+      </div>
+      <div class="mock-row mock-row-good">
+        <span class="mock-name">Wei Ming Tan</span>
+        <span class="badge badge-low">SGD 350.00</span>
+      </div>
+      <div class="mock-row mock-row-good">
+        <span class="mock-name">Year End 2025</span>
+        <span class="badge badge-low">1 campaign</span>
+      </div>
+      <div class="mock-row mock-row-good">
+        <span class="mock-name">Thank-you sent</span>
+        <span class="badge badge-low">receipted</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="steps-section" id="how-it-works">
+  <h2 class="section-title" data-reveal>Three steps, not three hours</h2>
+  <p class="section-subtitle" data-reveal>No migration, no training required — Jonathan's existing spreadsheet is the input.</p>
+  <div class="steps-grid">
+    <div class="step-card" data-reveal data-reveal-delay="0">
+      <span class="step-number">1</span>
+      <span class="icon">{{ icon('upload-tray') }}</span>
+      <h3>Import</h3>
+      <p>Upload the donation spreadsheet. Donors, donations, and campaigns are parsed and matched automatically.</p>
+    </div>
+    <div class="step-card" data-reveal data-reveal-delay="120">
+      <span class="step-number">2</span>
+      <span class="icon">{{ icon('shield-check') }}</span>
+      <h3>Review</h3>
+      <p>Data Quality flags typos, duplicates, and missing info for confirmation — nothing changes without your say.</p>
+    </div>
+    <div class="step-card" data-reveal data-reveal-delay="240">
+      <span class="step-number">3</span>
+      <span class="icon">{{ icon('heart') }}</span>
+      <h3>Thank &amp; track</h3>
+      <p>Send thank-yous and receipts in one click, and see exactly who still needs a personal follow-up.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner" data-reveal>
+  <h2>Ready to trust your donor data?</h2>
+  <p>Sign in to see today's donors, lapsing givers, and unthanked gifts — all in one place.</p>
+  <a href="{{ url_for('main.login') }}" role="button">Admin Login</a>
+</section>
+
+<script type="module" src="{{ url_for('static', filename='hero-scene.js') }}"></script>
+<script src="{{ url_for('static', filename='scroll-reveal.js') }}"></script>
 {% endblock %}

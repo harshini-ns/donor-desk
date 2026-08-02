@@ -5,12 +5,21 @@
   accessibility) + Source Sans 3 (body). Both sourced from the ui-ux-pro-max-skill
   design-reference dataset, chosen for the nonprofit / trust-oriented context.
 */
+
+/* Pico v2 fluidly scales the root font-size up to 125% (20px) at wide
+   viewports, which made every rem-based size in this file (headings,
+   buttons, nav) read larger than intended on a normal desktop window.
+   Pin it to a fixed 16px baseline at all widths instead — this alone scales
+   the whole app down ~20% without touching each component's rem value. */
+html { font-size: 100%; }
+
 :root {
   --dd-primary: #0891b2;
   --dd-primary-hover: #0e7490;
   --dd-primary-fg: #ffffff;
   --dd-secondary: #22d3ee;
   --dd-accent: #ea580c;
+  --dd-accent-hover: #c2410c;
   --dd-accent-fg: #ffffff;
   --dd-bg-tint: #ecfeff;
   --dd-fg: #164e63;
@@ -19,12 +28,30 @@
   --dd-border: #a5f3fc;
   --dd-destructive: #dc2626;
 
+  /* Brand gradient — same two hues as the palette, used sparingly (avatar,
+     accent bars, hero backdrop) so it reads as polish, not a new color. */
+  --dd-gradient-brand: linear-gradient(135deg, var(--dd-primary), var(--dd-secondary));
+  --dd-gradient-accent: linear-gradient(135deg, var(--dd-accent), #fb923c);
+
   --dd-font-heading: 'Lexend', system-ui, sans-serif;
   --dd-font-body: 'Source Sans 3', system-ui, sans-serif;
 
   --dd-sidebar-width: 260px;
   --dd-topbar-height: 64px;
   --dd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Soft-UI elevation scale — layered, colored shadows (tinted by the brand
+     hue rather than flat black) read as more polished than a single hard
+     drop-shadow, per the skill's "Soft UI Evolution" / "Dimensional
+     Layering" styles. Kept subtle: this is an admin tool, not a showcase. */
+  --dd-radius-sm: 8px;
+  --dd-radius: 12px;
+  --dd-radius-lg: 18px;
+  --dd-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --dd-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(8, 145, 178, 0.04);
+  --dd-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(8, 145, 178, 0.06);
+  --dd-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12), 0 4px 8px rgba(8, 145, 178, 0.06);
+  --dd-shadow-focus: 0 0 0 3px rgba(8, 145, 178, 0.25);
 
   /* Re-theme Pico to the same palette so its default buttons/links match. */
   --pico-primary: var(--dd-primary);
@@ -34,6 +61,7 @@
   --pico-primary-focus: rgba(8, 145, 178, 0.25);
   --pico-primary-inverse: var(--dd-primary-fg);
   --pico-font-family: var(--dd-font-body);
+  --pico-border-radius: var(--dd-radius-sm);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,7 +71,15 @@
     --dd-primary: #22d3ee;
     --dd-primary-hover: #67e8f9;
     --dd-primary-fg: #0f172a;
+    /* Light mode's --dd-secondary (#22d3ee) equals this dark-mode primary,
+       which made --dd-gradient-brand interpolate between two identical
+       colors and render as a flat fill instead of a gradient. Give dark
+       mode its own distinct second stop (the light-mode teal) so gradient
+       fills (CTA banner, active nav, avatar, icon chips) actually show two
+       tones here too. */
+    --dd-secondary: #0891b2;
     --dd-accent: #fb923c;
+    --dd-accent-hover: #fdba74;
     --dd-bg-tint: #072a30;
     --dd-fg: #cffafe;
     --dd-border: #164e63;
@@ -52,11 +88,33 @@
     --pico-primary-hover: var(--dd-primary-hover);
     --pico-primary-hover-background: var(--dd-primary-hover);
     --pico-primary-inverse: var(--dd-primary-fg);
+
+    /* Dark surfaces need depth from a soft glow, not a black drop-shadow
+       (which is invisible against a dark background) — tinted by the same
+       cyan the light-mode shadows use, just much softer. */
+    --dd-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --dd-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(34, 211, 238, 0.04);
+    --dd-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(34, 211, 238, 0.05);
+    --dd-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.06);
+    --dd-shadow-focus: 0 0 0 3px rgba(34, 211, 238, 0.3);
   }
 }
 
 body { font-family: var(--dd-font-body); }
 h1, h2, h3, h4, h5, h6 { font-family: var(--dd-font-heading); letter-spacing: -0.01em; }
+
+/* ---------- Accessibility utilities ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 0.5rem; top: -3rem; z-index: 100;
+  background: var(--dd-primary); color: var(--dd-primary-fg);
+  padding: 0.6rem 1rem; border-radius: 6px; font-weight: 600; text-decoration: none;
+  transition: top 0.15s var(--dd-ease);
+}
+.skip-link:focus { top: 0.5rem; }
 
 /* ---------- Motion baseline ---------- */
 a, button, .summary-card, .feature-card, .sidebar nav a, table.compact tbody tr, input, textarea {
@@ -68,20 +126,46 @@ a, button, .summary-card, .feature-card, .sidebar nav a, table.compact tbody tr,
 }
 
 /* ---------- Shared bits (badges, tables, cards) ---------- */
-.badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; box-shadow: var(--dd-shadow-xs); }
 .badge-high { background: #fde2e1; color: #9d1c17; }
 .badge-medium { background: #fff1cc; color: #8a5b00; }
 .badge-low { background: #e4eefc; color: #1d4f91; }
 
-.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-.summary-card { border: 1px solid var(--pico-muted-border-color); border-radius: var(--pico-border-radius); padding: 1.25rem; text-align: center; background: var(--pico-card-background-color); }
-.summary-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(8, 145, 178, 0.12); }
+.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.1rem; margin-bottom: 2rem; }
+.summary-card {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--pico-muted-border-color); border-radius: var(--dd-radius);
+  padding: 1.4rem 1.25rem 1.25rem; text-align: center;
+  background: var(--pico-card-background-color); box-shadow: var(--dd-shadow-sm);
+}
+.summary-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--dd-gradient-brand);
+}
+.summary-card .icon {
+  width: 40px; height: 40px; margin: 0 auto 0.6rem; border-radius: var(--dd-radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--dd-bg-tint); color: var(--dd-primary);
+}
+.summary-card .icon svg { width: 20px; height: 20px; }
+.summary-card:hover { transform: translateY(-4px); box-shadow: var(--dd-shadow-lg); border-color: var(--dd-border); }
 .summary-card .value { font-size: clamp(1.35rem, 2.3vw, 2rem); font-weight: 700; display: block; white-space: nowrap; color: var(--dd-primary); font-family: var(--dd-font-heading); }
 .summary-card .label { color: var(--pico-muted-color); font-size: 0.9rem; }
 
 table.compact td, table.compact th { padding: 0.6rem 0.85rem; }
 table.compact tbody tr:hover { background: var(--dd-muted); }
 form.inline { display: inline; margin: 0; }
+
+/* Action-card icon chip — dashboard's "grid of next steps" cards get the
+   same treatment as the landing page's feature cards for visual consistency. */
+.content .grid > article > .icon {
+  width: 40px; height: 40px; margin-bottom: 0.75rem; border-radius: var(--dd-radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--dd-gradient-brand); color: #fff; box-shadow: var(--dd-shadow-sm);
+}
+.content .grid > article > .icon svg { width: 21px; height: 21px; }
+.content .grid > article { box-shadow: var(--dd-shadow-sm); transition: box-shadow 0.18s var(--dd-ease), transform 0.18s var(--dd-ease); }
+.content .grid > article:hover { box-shadow: var(--dd-shadow-md); transform: translateY(-2px); }
 
 /* Lightweight loading state for submit buttons (see app.js) */
 button.is-loading { position: relative; color: transparent !important; pointer-events: none; }
@@ -99,29 +183,275 @@ button.is-loading.secondary::after, button.is-loading.outline::after {
 /* ---------- Public shell (landing + login) ---------- */
 .public-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 1.25rem 2rem; border-bottom: 1px solid var(--pico-muted-border-color);
+  padding: 1rem 2rem; border-bottom: 1px solid transparent;
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--pico-background-color) 78%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.2s var(--dd-ease), box-shadow 0.2s var(--dd-ease);
 }
-.public-brand { font-family: var(--dd-font-heading); font-weight: 700; font-size: 1.25rem; color: var(--dd-primary); text-decoration: none; }
+/* Border/shadow appear only once the page has scrolled, so the header sits
+   flush against the hero at rest (see scroll-reveal.js). */
+.public-header.is-stuck { border-bottom-color: var(--pico-muted-border-color); box-shadow: var(--dd-shadow-sm); }
+.public-brand {
+  font-family: var(--dd-font-heading); font-weight: 700; font-size: 1.25rem;
+  color: var(--dd-fg); text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem;
+}
+.public-brand .brand-mark {
+  width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+  background: var(--dd-gradient-brand); box-shadow: var(--dd-shadow-sm);
+  display: inline-flex; align-items: center; justify-content: center; color: #fff;
+}
+.public-brand .brand-mark svg { width: 17px; height: 17px; }
+
+/* The glow backdrop lives here (not on .hero::before, which used -50vw insets
+   and pushed the document 400px wider than the viewport, causing a horizontal
+   scrollbar). Anchored to this full-width wrapper with overflow clipped, it
+   still reads as full-bleed but can't overflow. */
+.hero-scene-wrap {
+  position: relative; overflow: hidden;
+  background: radial-gradient(ellipse 55% 70% at 50% 0%, var(--dd-bg-tint), transparent 70%);
+}
+/* Full-bleed: capping this at 1200px left the outer thirds of a wide screen
+   as dead space. It now spans the whole wrapper and the particle field is
+   distributed to match (see hero-scene.js). */
+#hero-canvas {
+  position: absolute; top: 0; left: 0;
+  /* Full width, but height stops short of the product preview: the field is
+     vertically centred in its canvas, so a full-height canvas would park the
+     particles on top of the preview instead of behind the hero. */
+  width: 100%; height: 44rem;
+  pointer-events: none; z-index: 0; opacity: 0.9;
+  /* Fade out at the edges so the field dissolves into the page instead of
+     ending on a hard rectangular cut. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent 97%);
+}
 
 .hero {
-  padding: 5.5rem 1.5rem 4.5rem; text-align: center; max-width: 800px; margin: 0 auto;
-  background: radial-gradient(ellipse at top, var(--dd-bg-tint), transparent 70%);
+  position: relative; z-index: 1; padding: 5rem 1.5rem 3rem; text-align: center; max-width: 800px; margin: 0 auto;
 }
-.hero h1 { font-size: 2.75rem; line-height: 1.15; margin-bottom: 1rem; letter-spacing: -0.02em; }
-.hero p.lead { font-size: 1.2rem; color: var(--pico-muted-color); margin-bottom: 2rem; line-height: 1.6; }
-.hero a[role="button"] { font-size: 1.05rem; padding: 0.85rem 1.75rem; }
+.hero .eyebrow {
+  display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--dd-primary); margin-bottom: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 999px;
+  background: var(--dd-bg-tint); border: 1px solid var(--dd-border);
+}
+.hero h1 { font-size: 2.35rem; line-height: 1.18; margin-bottom: 1rem; letter-spacing: -0.02em; }
+.hero p.lead { font-size: 1.05rem; color: var(--pico-muted-color); margin-bottom: 2rem; line-height: 1.6; }
+.hero-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.hero a[role="button"] { font-size: 1rem; padding: 0.8rem 1.8rem; border-radius: var(--dd-radius-sm); box-shadow: var(--dd-shadow-md); margin: 0; }
+.hero a[role="button"]:hover { box-shadow: var(--dd-shadow-lg); transform: translateY(-2px); }
+.hero a[role="button"].outline { box-shadow: none; }
+.hero a[role="button"].outline:hover { box-shadow: var(--dd-shadow-sm); }
+
+/* ---------- Hero product preview ----------
+   A live HTML/CSS replica of the dashboard rather than a screenshot: it
+   inherits the same design tokens as the real app, so it can't go stale
+   after a redesign, and it ships no image bytes. */
+.preview-zone { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 0 1.5rem 5rem; perspective: 1600px; }
+.preview-frame {
+  border-radius: var(--dd-radius-lg); overflow: hidden; box-shadow: var(--dd-shadow-lg);
+  border: 1px solid var(--pico-muted-border-color); background: var(--pico-background-color);
+  transform: rotateX(7deg) scale(0.98); transform-origin: top center;
+  transition: transform 0.5s var(--dd-ease), box-shadow 0.5s var(--dd-ease);
+}
+.preview-zone:hover .preview-frame { transform: rotateX(0deg) scale(1); box-shadow: var(--dd-shadow-lg), 0 30px 70px rgba(8, 145, 178, 0.18); }
+.preview-chrome {
+  display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0.9rem;
+  background: var(--pico-card-background-color); border-bottom: 1px solid var(--pico-muted-border-color);
+}
+.preview-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pico-muted-border-color); }
+.preview-url {
+  margin-left: 0.75rem; font-size: 0.7rem; color: var(--pico-muted-color);
+  background: var(--dd-muted); padding: 0.15rem 0.7rem; border-radius: 999px;
+}
+.preview-body { display: flex; min-height: 320px; text-align: left; }
+.preview-sidebar {
+  width: 160px; flex-shrink: 0; padding: 0.85rem 0.6rem; display: flex; flex-direction: column; gap: 0.3rem;
+  background: var(--pico-card-background-color); border-right: 1px solid var(--pico-muted-border-color);
+}
+.preview-brand { display: flex; align-items: center; gap: 0.45rem; padding: 0.2rem 0.4rem 0.7rem; }
+.preview-brand-mark {
+  width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; color: #fff;
+  background: var(--dd-gradient-brand); display: inline-flex; align-items: center; justify-content: center;
+}
+.preview-brand-mark svg { width: 12px; height: 12px; }
+.preview-nav-item {
+  display: flex; align-items: center; gap: 0.45rem; padding: 0.42rem 0.45rem;
+  border-radius: 6px; color: var(--dd-muted-fg);
+}
+.preview-nav-item svg { width: 13px; height: 13px; flex-shrink: 0; }
+.preview-nav-item.active { background: var(--dd-gradient-brand); color: var(--dd-primary-fg); }
+.preview-main { flex: 1; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+.preview-topline { display: flex; align-items: center; justify-content: space-between; }
+.preview-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--dd-gradient-brand); flex-shrink: 0; }
+.preview-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
+.preview-stat {
+  position: relative; overflow: hidden; border-radius: var(--dd-radius-sm); padding: 0.6rem 0.5rem;
+  background: var(--pico-card-background-color); border: 1px solid var(--pico-muted-border-color); text-align: center;
+}
+.preview-stat::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--dd-gradient-brand); }
+.preview-stat-icon { display: block; color: var(--dd-primary); margin-bottom: 0.2rem; }
+.preview-stat-icon svg { width: 13px; height: 13px; }
+.preview-stat strong { display: block; font-family: var(--dd-font-heading); font-size: 0.9rem; color: var(--dd-primary); line-height: 1.2; }
+.preview-stat small { font-size: 0.6rem; color: var(--pico-muted-color); }
+.preview-panel {
+  flex: 1; border-radius: var(--dd-radius-sm); border: 1px solid var(--pico-muted-border-color);
+  background: var(--pico-card-background-color); padding: 0.3rem 0.7rem;
+}
+.preview-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--pico-muted-border-color); }
+.preview-row:last-child { border-bottom: none; }
+.preview-pill { font-size: 0.58rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 999px; background: var(--dd-bg-tint); color: var(--dd-primary); white-space: nowrap; }
+.preview-pill.warn { background: rgba(234, 88, 12, 0.14); color: var(--dd-accent); }
+/* Text-based preview content: real labels rather than grey placeholder bars —
+   more convincing as a product preview, and legible text is far more robust
+   than decorative fills. */
+.preview-sidebar span, .preview-nav-item span { font-size: 0.62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-brand span:not(.preview-brand-mark) { font-family: var(--dd-font-heading); font-weight: 700; font-size: 0.72rem; color: var(--dd-fg); }
+.preview-nav-item span:first-of-type { flex: 1; }
+.preview-count {
+  font-size: 0.55rem; font-weight: 700; padding: 0.05rem 0.35rem; border-radius: 999px;
+  background: var(--dd-accent); color: var(--dd-accent-fg); flex-shrink: 0;
+}
+.preview-nav-item.active .preview-count { background: rgba(255,255,255,0.28); color: var(--dd-primary-fg); }
+.preview-greeting { font-family: var(--dd-font-heading); font-weight: 700; font-size: 0.8rem; color: var(--dd-fg); }
+.preview-row span:first-child { font-size: 0.66rem; color: var(--pico-color); }
+
+@media (max-width: 760px) {
+  .preview-sidebar { display: none; }
+  .preview-stats { grid-template-columns: repeat(2, 1fr); }
+  .preview-frame { transform: none; }
+}
+
+/* ---------- Metrics / proof band ---------- */
+.metrics-band {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.75rem 2rem;
+  max-width: 1100px; margin: 0 auto 5rem; padding: 2.25rem 2rem;
+  border-top: 1px solid var(--pico-muted-border-color); border-bottom: 1px solid var(--pico-muted-border-color);
+}
+.metric { text-align: center; }
+/* Solid brand colour, deliberately NOT gradient-clipped text: that technique
+   (background-clip:text + transparent text-fill) renders the text completely
+   invisible if the background image fails to apply for any reason, which is
+   too fragile for content that carries meaning. */
+.metric strong {
+  display: block; font-family: var(--dd-font-heading); font-size: 1.5rem; letter-spacing: -0.02em;
+  color: var(--dd-primary); margin-bottom: 0.35rem;
+}
+.metric span { color: var(--pico-muted-color); font-size: 0.85rem; line-height: 1.5; display: block; }
 
 .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 5rem; }
-.feature-card { border: 1px solid var(--pico-muted-border-color); border-radius: var(--pico-border-radius); padding: 1.5rem; background: var(--pico-card-background-color); }
-.feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(8, 145, 178, 0.15); border-color: var(--dd-border); }
+.feature-card {
+  border: 1px solid var(--pico-muted-border-color); border-radius: var(--dd-radius);
+  padding: 1.6rem 1.5rem; background: var(--pico-card-background-color); box-shadow: var(--dd-shadow-sm);
+}
+.feature-card .icon {
+  width: 42px; height: 42px; margin-bottom: 0.9rem; border-radius: var(--dd-radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--dd-gradient-brand); color: #fff; box-shadow: var(--dd-shadow-sm);
+}
+.feature-card .icon svg { width: 22px; height: 22px; }
+.feature-card:hover { transform: translateY(-5px); box-shadow: var(--dd-shadow-lg); border-color: var(--dd-border); }
 .feature-card h3 { margin-bottom: 0.5rem; font-size: 1.05rem; color: var(--dd-fg); }
 .feature-card p { color: var(--pico-muted-color); font-size: 0.92rem; margin: 0; }
 
+/* ---------- Scroll-reveal (scroll-reveal.js) ----------
+   The hidden start state is deliberately scoped to .js (set by an inline
+   script in base.html) and cancelled by .reveal-all (a 3s safety timer), so
+   content can never be left permanently invisible because JS is disabled or
+   the reveal script failed to run. */
+.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 0.6s var(--dd-ease), transform 0.6s var(--dd-ease); }
+.js [data-reveal].revealed,
+.js.reveal-all [data-reveal] { opacity: 1; transform: none; }
+
+/* ---------- Shared section chrome (landing page, below the hero) ---------- */
+.section-title { text-align: center; font-size: 1.75rem; letter-spacing: -0.015em; margin-bottom: 0.5rem; }
+.section-subtitle {
+  text-align: center; color: var(--pico-muted-color); max-width: 640px; margin: 0 auto 3rem;
+  font-size: 1rem; line-height: 1.6;
+}
+
+/* ---------- Before / After comparison ---------- */
+.compare-section { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem 5.5rem; }
+.compare-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; }
+.compare-card {
+  border-radius: var(--dd-radius); padding: 1.5rem 1.5rem 1rem; background: var(--pico-card-background-color);
+  border: 1px solid var(--pico-muted-border-color);
+}
+.compare-label { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1rem; }
+.compare-before { border-style: dashed; opacity: 0.85; }
+.compare-before .compare-label { color: var(--dd-destructive); }
+.compare-after { border-color: var(--dd-border); box-shadow: var(--dd-shadow-md); }
+.compare-after .compare-label { color: var(--dd-primary); }
+.compare-arrow {
+  width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--dd-gradient-brand); color: #fff; box-shadow: var(--dd-shadow-sm);
+  flex-shrink: 0; justify-self: center;
+}
+.compare-arrow svg { width: 20px; height: 20px; }
+.mock-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.6rem 0; border-bottom: 1px solid var(--pico-muted-border-color); font-size: 0.9rem;
+}
+.mock-row:last-child { border-bottom: none; }
+.mock-row-bad .mock-name { color: var(--pico-muted-color); }
+.mock-row-bad .mock-flag { font-size: 0.75rem; font-weight: 600; color: var(--dd-destructive); white-space: nowrap; }
+.mock-row-good .mock-name { color: var(--dd-fg); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .compare-grid { grid-template-columns: 1fr; }
+  .compare-arrow { transform: rotate(90deg); margin: 0 auto; }
+}
+
+/* ---------- How it works ---------- */
+.steps-section { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem 5.5rem; }
+.steps-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.steps-grid::before {
+  content: ""; position: absolute; top: 1.1rem; left: 12%; right: 12%; height: 2px;
+  background: linear-gradient(90deg, var(--dd-primary), var(--dd-accent)); opacity: 0.35; z-index: 0;
+}
+.step-card { position: relative; z-index: 1; text-align: center; }
+.step-number {
+  display: flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; margin: 0 auto 1rem;
+  border-radius: 50%; background: var(--dd-gradient-brand); color: #fff; font-family: var(--dd-font-heading);
+  font-weight: 700; font-size: 0.95rem; box-shadow: var(--dd-shadow-sm);
+}
+.step-card .icon {
+  width: 42px; height: 42px; margin: 0 auto 0.75rem; border-radius: var(--dd-radius-sm);
+  display: flex; align-items: center; justify-content: center; background: var(--dd-bg-tint); color: var(--dd-primary);
+}
+.step-card .icon svg { width: 21px; height: 21px; }
+.step-card h3 { margin-bottom: 0.4rem; font-size: 1.05rem; }
+.step-card p { color: var(--pico-muted-color); font-size: 0.9rem; margin: 0; line-height: 1.55; }
+
+@media (max-width: 700px) {
+  .steps-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .steps-grid::before { display: none; }
+}
+
+/* ---------- Closing CTA banner ---------- */
+.cta-banner {
+  max-width: 1100px; margin: 0 auto 5rem; padding: 3.5rem 2rem; text-align: center; border-radius: var(--dd-radius-lg);
+  background: var(--dd-gradient-brand); color: var(--dd-primary-fg); box-shadow: var(--dd-shadow-lg);
+}
+.cta-banner h2 { color: inherit; margin-bottom: 0.6rem; font-size: 1.6rem; }
+.cta-banner p { opacity: 0.92; margin-bottom: 1.5rem; font-size: 1rem; }
+.cta-banner a[role="button"] {
+  background: var(--dd-primary-fg); color: var(--dd-primary); border-color: transparent;
+  font-weight: 700; padding: 0.8rem 1.9rem; border-radius: var(--dd-radius-sm); box-shadow: var(--dd-shadow-md);
+}
+.cta-banner a[role="button"]:hover { box-shadow: var(--dd-shadow-lg); transform: translateY(-2px); }
+
 .public-footer { text-align: center; padding: 2rem; color: var(--pico-muted-color); font-size: 0.85rem; }
 
-.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
-.login-card { width: 100%; max-width: 380px; }
-.login-card .public-brand { display: block; text-align: center; margin-bottom: 1.5rem; }
+.login-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, var(--dd-bg-tint), transparent 65%);
+}
+.login-card {
+  width: 100%; max-width: 380px; border-radius: var(--dd-radius-lg);
+  box-shadow: var(--dd-shadow-lg); border: 1px solid var(--pico-muted-border-color);
+}
+.login-card .public-brand { display: flex; justify-content: center; margin-bottom: 1.5rem; }
 
 /* ---------- Admin shell (sidebar + topbar) ---------- */
 .app-shell { display: flex; min-height: 100vh; }
@@ -133,15 +463,29 @@ button.is-loading.secondary::after, button.is-loading.outline::after {
   height: 100vh; position: sticky; top: 0; overflow-y: auto;
   transition: width 0.2s var(--dd-ease), transform 0.2s var(--dd-ease);
 }
-.sidebar-brand { padding: 1.35rem 1.5rem; font-family: var(--dd-font-heading); font-weight: 700; font-size: 1.1rem; color: var(--dd-primary); border-bottom: 1px solid var(--pico-muted-border-color); }
-.sidebar nav { padding: 0.75rem 0; }
-.sidebar nav a {
-  display: block; padding: 0.7rem 1.5rem; font-size: 0.95rem;
-  color: var(--pico-color); text-decoration: none;
-  border-left: 3px solid transparent;
+.sidebar-brand {
+  padding: 1.25rem 1.5rem; font-family: var(--dd-font-heading); font-weight: 700; font-size: 1.1rem;
+  color: var(--dd-fg); border-bottom: 1px solid var(--pico-muted-border-color);
+  display: flex; align-items: center; gap: 0.6rem;
 }
-.sidebar nav a:hover { background: var(--dd-muted); padding-left: 1.75rem; }
-.sidebar nav a.active { border-left-color: var(--dd-primary); color: var(--dd-primary); font-weight: 600; background: var(--dd-muted); }
+.sidebar-brand .brand-mark {
+  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+  background: var(--dd-gradient-brand); box-shadow: var(--dd-shadow-sm);
+  display: inline-flex; align-items: center; justify-content: center; color: #fff;
+}
+.sidebar-brand .brand-mark svg { width: 18px; height: 18px; }
+.sidebar nav { padding: 0.75rem 0.65rem; display: flex; flex-direction: column; gap: 0.1rem; }
+.sidebar nav a {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.62rem 0.85rem; font-size: 0.93rem; border-radius: var(--dd-radius-sm);
+  color: var(--pico-color); text-decoration: none;
+}
+.sidebar nav a .nav-icon { flex-shrink: 0; width: 19px; height: 19px; color: var(--dd-muted-fg); }
+.sidebar nav a .nav-icon svg { width: 100%; height: 100%; }
+.sidebar nav a .nav-text { flex: 1; }
+.sidebar nav a:hover { background: var(--dd-muted); }
+.sidebar nav a.active { color: var(--dd-primary-fg); font-weight: 600; background: var(--dd-gradient-brand); box-shadow: var(--dd-shadow-sm); }
+.sidebar nav a.active .nav-icon { color: var(--dd-primary-fg); }
 
 .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
@@ -149,21 +493,30 @@ button.is-loading.secondary::after, button.is-loading.outline::after {
   height: var(--dd-topbar-height); display: flex; align-items: center; justify-content: space-between;
   padding: 0 1.5rem; border-bottom: 1px solid var(--pico-muted-border-color);
   position: sticky; top: 0; background: var(--pico-background-color); z-index: 10;
+  box-shadow: var(--dd-shadow-xs);
 }
-.sidebar-toggle { background: none; border: none; font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--pico-color); padding: 0.25rem 0.5rem; border-radius: 6px; }
+/* 44x44 minimum touch target (WCAG 2.5.5 / mobile tap-accuracy guidance) even
+   though the glyph itself stays visually compact. */
+.sidebar-toggle {
+  background: none; border: none; line-height: 1; cursor: pointer; color: var(--pico-color);
+  border-radius: var(--dd-radius-sm); min-width: 44px; min-height: 44px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sidebar-toggle svg { width: 22px; height: 22px; }
 .sidebar-toggle:hover { background: var(--dd-muted); transform: none; }
 
 .profile { display: flex; align-items: center; gap: 0.85rem; }
 .avatar {
   width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-  background: var(--dd-primary); color: var(--dd-primary-fg);
+  background: var(--dd-gradient-brand); color: var(--dd-primary-fg); box-shadow: var(--dd-shadow-sm);
   display: flex; align-items: center; justify-content: center;
   font-family: var(--dd-font-heading); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.02em;
 }
 .profile-info { line-height: 1.25; }
 .profile-name { font-weight: 600; font-size: 0.9rem; }
 .profile-role { font-size: 0.75rem; color: var(--pico-muted-color); }
-.logout-btn { font-size: 0.85rem; padding: 0.35rem 0.75rem; }
+.logout-btn { font-size: 0.85rem; padding: 0.35rem 0.75rem; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--dd-radius-sm); }
+.logout-btn:hover { box-shadow: var(--dd-shadow-sm); }
 
 .content { padding: 2rem; flex: 1; }
 
@@ -174,7 +527,7 @@ button.is-loading.secondary::after, button.is-loading.outline::after {
 
 @media (max-width: 900px) {
   .content { padding: 1.25rem; }
-  .hero h1 { font-size: 2rem; }
+  .hero h1 { font-size: 1.7rem; }
   /* Mobile: sidebar is off-canvas by default; the same toggle class means "open" here. */
   .sidebar {
     position: fixed; left: 0; top: 0; z-index: 50;
@@ -199,29 +552,29 @@ button.is-loading.secondary::after, button.is-loading.outline::after {
 
 /* ---------- Nav badges (main sidebar + local nav) ---------- */
 .nav-badge {
-  display: inline-block; min-width: 1.4em; padding: 0.05rem 0.4rem; margin-left: 0.4rem;
+  display: inline-block; min-width: 1.4em; padding: 0.05rem 0.4rem; margin-left: auto;
   border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-align: center;
   background: var(--dd-accent); color: var(--dd-accent-fg); vertical-align: middle;
   white-space: nowrap; flex-shrink: 0;
 }
-.sidebar nav a.active .nav-badge { background: var(--dd-primary); }
+.sidebar nav a.active .nav-badge { background: rgba(255,255,255,0.25); color: var(--dd-primary-fg); }
 
 /* ---------- Local module nav (e.g. /thank-you sections) ---------- */
 .module-layout { display: flex; gap: 1.75rem; align-items: flex-start; }
 .local-nav {
   width: 260px; flex-shrink: 0; position: sticky; top: calc(var(--dd-topbar-height) + 1.5rem);
-  display: flex; flex-direction: column; gap: 0.15rem;
-  border: 1px solid var(--pico-muted-border-color); border-radius: var(--pico-border-radius);
-  background: var(--pico-card-background-color); padding: 0.5rem;
+  display: flex; flex-direction: column; gap: 0.2rem;
+  border: 1px solid var(--pico-muted-border-color); border-radius: var(--dd-radius);
+  background: var(--pico-card-background-color); padding: 0.6rem; box-shadow: var(--dd-shadow-sm);
 }
 .local-nav a {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;
-  padding: 0.6rem 0.75rem; border-radius: 6px; text-decoration: none;
+  padding: 0.65rem 0.8rem; border-radius: var(--dd-radius-sm); text-decoration: none;
   color: var(--pico-color); font-size: 0.92rem; line-height: 1.3;
 }
 .local-nav a .nav-label { flex: 1; }
 .local-nav a:hover { background: var(--dd-muted); }
-.local-nav a.active { background: var(--dd-primary); color: var(--dd-primary-fg); font-weight: 600; }
+.local-nav a.active { background: var(--dd-gradient-brand); color: var(--dd-primary-fg); font-weight: 600; box-shadow: var(--dd-shadow-sm); }
 .local-nav a.active .nav-badge { background: rgba(255,255,255,0.25); color: var(--dd-primary-fg); }
 
 .module-panel { flex: 1; min-width: 0; }

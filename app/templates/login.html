@@ -1,15 +1,17 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Admin Login{% endblock %}
 {% block body %}
-<div class="login-wrap">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="login-wrap" id="main-content">
   <article class="login-card">
-    <a class="public-brand" href="{{ url_for('main.landing') }}">Donor Desk</a>
+    <a class="public-brand" href="{{ url_for('main.landing') }}"><span class="brand-mark">{{ icon('heart') }}</span> Donor Desk</a>
     <h2 style="text-align:center;">Administrator Login</h2>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         {% for category, message in messages %}
-          <p style="color: {{ '#c62828' if category == 'error' else '#2e7d32' }};">{{ message }}</p>
+          <p role="{{ 'alert' if category == 'error' else 'status' }}" style="color: {{ '#c62828' if category == 'error' else '#2e7d32' }};">{{ message }}</p>
         {% endfor %}
       {% endif %}
     {% endwith %}

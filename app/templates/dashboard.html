@@ -1,4 +1,5 @@
 {% extends "admin_shell.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <h1>Good day, {{ current_user.display_name }}.</h1>
@@ -6,22 +7,27 @@
 
 <div class="summary-cards">
   <div class="summary-card">
+    <span class="icon">{{ icon('heart') }}</span>
     <span class="value">{{ summary.total_donors }}</span>
     <span class="label">Total donors</span>
   </div>
   <div class="summary-card">
+    <span class="icon">{{ icon('bar-chart') }}</span>
     <span class="value">S${{ "{:,.0f}".format(summary.total_raised_sgd) }}</span>
     <span class="label">Total raised (SGD)</span>
   </div>
   <div class="summary-card">
+    <span class="icon">{{ icon('shield-check') }}</span>
     <span class="value">{{ summary.open_flags }}</span>
     <span class="label">Records to review</span>
   </div>
   <div class="summary-card">
+    <span class="icon">{{ icon('clock') }}</span>
     <span class="value">{{ summary.lapsed_count }}</span>
     <span class="label">Donors at risk of lapsing</span>
   </div>
   <div class="summary-card">
+    <span class="icon">{{ icon('bell') }}</span>
     <span class="value">{{ summary.needs_thanks }}</span>
     <span class="label">Gifts not yet thanked</span>
   </div>
@@ -29,21 +35,25 @@
 
 <div class="grid">
   <article>
+    <span class="icon">{{ icon('shield-check') }}</span>
     <h3>Trust the data</h3>
     <p>Review flagged records — missing info, probable duplicates, unusual amounts.</p>
     <a href="{{ url_for('main.data_quality') }}" role="button" class="secondary">Open Data Quality</a>
   </article>
   <article>
+    <span class="icon">{{ icon('clock') }}</span>
     <h3>Lapsing donors</h3>
     <p>See regular givers who are overdue for their next gift.</p>
     <a href="{{ url_for('main.lapsed') }}" role="button" class="secondary">Open Lapsed Donors</a>
   </article>
   <article>
+    <span class="icon">{{ icon('heart') }}</span>
     <h3>Thank-you list</h3>
     <p>Donations that haven't been acknowledged yet.</p>
     <a href="{{ url_for('main.thank_you') }}" role="button" class="secondary">Open Thank-You List</a>
   </article>
   <article>
+    <span class="icon">{{ icon('bar-chart') }}</span>
     <h3>Reports</h3>
     <p>Top donors and totals by campaign, ready instantly.</p>
     <a href="{{ url_for('main.reports') }}" role="button" class="secondary">Open Reports</a>
